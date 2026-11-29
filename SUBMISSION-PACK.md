@@ -1,6 +1,6 @@
 # Reactive Omni Buildathon — Submission Pack
 
-**Status: built and tested locally. NOT submitted. Registration and submission need the user's signed-in DoraHacks browser session.**
+**Status: built, tested, deployed live on testnets, and demo loop executed (2026-11-29). NOT submitted. Registration and submission need the user's signed-in DoraHacks browser session.**
 
 ## Verified facts (official sources)
 
@@ -43,13 +43,25 @@ Testnet notes, stated plainly: the price source is an owner-updated mock oracle 
 ## Links
 
 - Repo: local only at `~/workspace/reactive-omni` (git, submodules for forge-std + reactive-lib-omni). **GitHub repo creation needs the user's go-ahead** — the local repo is ready to push as-is.
-- Deployed addresses: none yet (see funding steps below).
+- Deployed addresses (live 2026-11-29):
+  - MockPriceOracle (Base Sepolia): `0xCD2c04edCebd4d6d936B5f6cD670576C46cd7EA9`
+  - Position Token POS (Base Sepolia): `0xdD86c162aDDa235e8aFf912c99ea95A4E50af419`
+  - Stable Token USD (Base Sepolia): `0x33c7538A6FBDaE79e5F233df63D9A1D1B0f99AD7`
+  - GuardianVault (Base Sepolia): `0x98670C1dAD508b03646A4055e09Acfae7cD9C3eA`
+  - StopLossReactive (Lasna): `0xCD2c04edCebd4d6d936B5f6cD670576C46cd7EA9`
+- Demo loop tx hashes (full origin-event → reactive → callback → payout loop, executed live):
+  - Price → $2,600, no trigger (Base Sepolia): `0xc76c7faa17a462848388aac3759397d84188b85484e0e9018020bccb9d1ea718`
+  - react() observes, no fire (Lasna): `0x63d57038f2651fce6c822c5462791a283287c27d2bf02dc6b49e3057b4987900`
+  - Price → $2,450, breaks stop (Base Sepolia): `0x6c65f9d9c4710bbdcbd1e87979acf3b78f5e5aec25da54f69d8e6f985fd9c889`
+  - TriggerFired + callback request (Lasna): `0xfa170da03a94f69db2cfae4f8eaddfa0b9a45d24fd018612e347fc220ea522d0`
+  - Callback → payout 4,900 USD to owner (Base Sepolia): `0x95d7dcae729c77d6918a2340fdb6ba996a6011ac28561da781a15365bb540aca`
 - Demo video: not recorded yet (script below).
 
 ## Testnet deployer wallet
 
 - Address: `0x6a375A533667e41905006405C1a052C7224675EF` (fresh testnet-only keypair; key stored in `~/workspace/reactive-omni/.env`, chmod 600, gitignored — never printed, never committed).
-- It currently holds 0 funds on every chain.
+- Funded 2026-11-29 with 0.05 Sepolia ETH. Spent: 0.02 ETH to the lREACT faucet (tx `0xeaa8ef40ba93a364a61e30b44d35166d1f45a62007f146f0ef1fdff5188ef6b6`, received 2.1 lREACT on Lasna) and 0.028 ETH bridged to Base Sepolia via the canonical L1StandardBridge (tx `0x84e8d26d848ec216ff969eb03aee7ada00b540d6516a2a175f302a92591516d2`).
+- Remaining after deploy + demo: ~0.002 Sepolia ETH, ~0.018 Base Sepolia ETH, ~1.49 lREACT on Lasna. Reactive contract holds ~0.465 lREACT; vault holds ~0.01 ETH callback funding.
 
 ## Steps only the user can do (browser)
 
@@ -76,6 +88,6 @@ Record after live deployment so every screen shows real testnet transactions.
 
 ## What is NOT verified yet
 
-- Live loop on real testnets (needs faucet funds; scripts are dry-run verified locally against anvil + mock system contract).
+- ~~Live loop on real testnets~~ — VERIFIED 2026-11-29: full loop executed on Base Sepolia + Lasna (tx hashes above); payout of 4,900 USD confirmed on-chain.
 - Solo entry explicitly (confirm at DoraHacks registration).
 - Whether the DoraHacks page shows any eligibility text beyond the official blog (the fetched page text had none).

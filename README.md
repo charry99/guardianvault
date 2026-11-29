@@ -90,9 +90,31 @@ cast call $VAULT_ADDR "protected_()(bool)" --rpc-url $BASE_SEPOLIA_RPC
 cast call $STABLE_TOKEN_ADDR "balanceOf(address)(uint256)" $OWNER --rpc-url $BASE_SEPOLIA_RPC
 ```
 
-## Deployed addresses
+## Deployed addresses (live on testnets, 2026-11-29)
 
-Not deployed yet. Deployment is scripted and dry-run verified locally (anvil + mock system contract); live testnet deployment is pending faucet funds for the deployer wallet. Addresses and transaction hashes will be added here once live.
+| Contract | Chain | Address | Deploy tx |
+| --- | --- | --- | --- |
+| MockPriceOracle | Base Sepolia | `0xCD2c04edCebd4d6d936B5f6cD670576C46cd7EA9` | `0x364392429af645c8575b49307232a33af23d32ee5829fb790ebcdc2244c72347` |
+| Position Token (POS) | Base Sepolia | `0xdD86c162aDDa235e8aFf912c99ea95A4E50af419` | `0xca1e914e1099a55687132774494075bebd06d76d6ad3390b79e3aaa03ef365fe` |
+| Stable Token (USD) | Base Sepolia | `0x33c7538A6FBDaE79e5F233df63D9A1D1B0f99AD7` | `0xf558c941e3c9040a297d4c3ebb59622990bd1c0a34876c58327b36ba6f6edead` |
+| GuardianVault | Base Sepolia | `0x98670C1dAD508b03646A4055e09Acfae7cD9C3eA` | `0x8ab8fcc29640044317ef46e96970d4c58fbb3a88588449fed391dd2aec440719` |
+| StopLossReactive | Reactive Lasna | `0xCD2c04edCebd4d6d936B5f6cD670576C46cd7EA9` | `0xdab713eb1951bcdc4350496a4dbbfe6b2630236c896bf6dc39819f0b7842ec70` |
+
+(The oracle and the reactive contract share an address because both were the deployer's nonce-0 CREATE on their respective chains.)
+
+Vault wiring (`setVault` on Lasna): `0xe0d597dcb99ba95933897a0a269876bf5187178955b7492fcd81ab05095d461e`
+
+### Demo loop, executed live (2026-11-29)
+
+| Step | Chain | Tx |
+| --- | --- | --- |
+| Price → $2,600 (above stop, no trigger) | Base Sepolia | `0xc76c7faa17a462848388aac3759397d84188b85484e0e9018020bccb9d1ea718` |
+| react() observes $2,600, does not fire | Lasna | `0x63d57038f2651fce6c822c5462791a283287c27d2bf02dc6b49e3057b4987900` |
+| Price → $2,450 (breaks the $2,500 stop) | Base Sepolia | `0x6c65f9d9c4710bbdcbd1e87979acf3b78f5e5aec25da54f69d8e6f985fd9c889` |
+| react() fires TriggerFired + requests callback | Lasna | `0xfa170da03a94f69db2cfae4f8eaddfa0b9a45d24fd018612e347fc220ea522d0` |
+| Callback → executeProtection → owner paid 4,900 USD | Base Sepolia | `0x95d7dcae729c77d6918a2340fdb6ba996a6011ac28561da781a15365bb540aca` |
+
+Verified final state: vault `protected_ = true`, `positionAmount = 0`, `executionPrice = $2,450`; owner stable balance 900,000 → 904,900 USD (2 POS × $2,450); reactive contract `triggered = true` and unsubscribed itself after firing.
 
 ## License
 
